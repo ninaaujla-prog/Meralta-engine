@@ -6,3 +6,5 @@ node_modules/
 scripts/
 *.log
 .DS_Store
+supabase/.temp/
+tsconfig.tsbuildinfo
