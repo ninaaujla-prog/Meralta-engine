@@ -1,0 +1,17 @@
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { data } = await supabase
+    .from("market_intel")
+    .select("*")
+    .order("week_of", { ascending: false })
+    .limit(1)
+    .single();
+
+  return NextResponse.json({ entry: data ?? null });
+}

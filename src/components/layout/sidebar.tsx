@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Brain,
   Shield,
+  MessageSquarePlus,
   ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/", label: "This Week's Slate", icon: LayoutGrid },
   { href: "/pipeline", label: "Pipeline Board", icon: Kanban },
   { href: "/seed-inbox", label: "Seed Inbox", icon: Inbox },
+  { href: "/buyer-intel", label: "Buyer Intel", icon: MessageSquarePlus },
   { href: "/standing-ideas", label: "Standing Ideas", icon: Bookmark },
   { href: "/market-intel", label: "Market Intel", icon: TrendingUp },
   { href: "/taste-profile", label: "Taste Profile", icon: Brain },

@@ -248,6 +248,7 @@ async function insertConcept(
     triage_top_confirms: concept.triage_top_confirms,
     next_steps: concept.next_steps,
     genre: concept.genre,
+    keywords: concept.keywords ?? null,
     is_hot: concept.is_hot ?? false,
     sibling_group_id: concept.sibling_group_id ?? null,
     sibling_role: concept.sibling_role ?? "primary",

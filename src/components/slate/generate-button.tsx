@@ -12,14 +12,17 @@ export function GenerateButton({ onBatchStarted, generatedThisWeek }: GenerateBu
   const [loading, setLoading] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
-  async function trigger(type: "monday_drop" | "midweek_hot" | "manual") {
+  async function trigger(type: "monday_drop" | "midweek_hot" | "manual", force = false) {
+    if (force && !window.confirm("This will delete ALL concepts currently in triage (any week) and regenerate from scratch with real sourced stories. Continue?")) {
+      return;
+    }
     setLoading(true);
     setShowMenu(false);
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type }),
+        body: JSON.stringify({ type, force }),
       });
       if (res.status === 409) {
         alert("A slate has already been generated this week.");
@@ -39,28 +42,34 @@ export function GenerateButton({ onBatchStarted, generatedThisWeek }: GenerateBu
       <div className="relative">
         <div className="flex">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-l-md bg-muted text-muted-foreground text-sm font-medium cursor-default">
-            <CheckCircle2 className="w-4 h-4 text-green-500" />
+            <CheckCircle2 className="w-4 h-4 text-teal-500" />
             Slate generated this week
           </div>
           <button
             onClick={() => setShowMenu((v) => !v)}
             className="px-2 py-2 rounded-r-md bg-muted text-muted-foreground border-l border-border hover:bg-accent transition-colors"
-            title="Mid-week hot drop still available"
           >
             <ChevronDown className="w-4 h-4" />
           </button>
         </div>
 
         {showMenu && (
-          <div className="absolute right-0 top-full mt-1 w-52 rounded-md border border-border bg-popover shadow-lg z-10">
+          <div className="absolute right-0 top-full mt-1 w-56 rounded-md border border-border bg-popover shadow-lg z-10">
             <div className="px-3 py-2 text-xs text-muted-foreground border-b border-border">
-              Full slate already generated
+              Additional options
             </div>
             <button
               onClick={() => trigger("midweek_hot")}
               className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-accent"
             >
               Mid-week Hot Drop (~5)
+            </button>
+            <div className="border-t border-border" />
+            <button
+              onClick={() => trigger("manual", true)}
+              className="w-full text-left px-3 py-2 text-sm text-amber-600 dark:text-amber-400 hover:bg-accent"
+            >
+              Clear &amp; Regenerate with real sources
             </button>
           </div>
         )}

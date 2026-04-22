@@ -28,15 +28,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { type } = (await request.json()) as {
+  const { type, force } = (await request.json()) as {
     type: "monday_drop" | "midweek_hot" | "manual";
+    force?: boolean;
   };
 
-  // Block full slate regeneration if one already ran this week
-  if (type !== "midweek_hot") {
-    const weekStart = new Date();
-    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-    weekStart.setHours(0, 0, 0, 0);
+  const weekStart = new Date();
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  weekStart.setHours(0, 0, 0, 0);
+
+  // Block full slate regeneration if one already ran this week (unless force=true)
+  if (type !== "midweek_hot" && !force) {
     const { data: existing } = await supabase
       .from("generation_batches")
       .select("id")
@@ -51,6 +53,18 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
+  }
+
+  // force=true: wipe ALL triage-stage concepts (any week) so we start with a clean slate
+  if (force && type !== "midweek_hot") {
+    const db = serviceClient();
+    await db.from("concepts").delete().eq("stage", "triage");
+    // Also clean up all non-seed generation batches so the weekly guard resets cleanly
+    await db
+      .from("generation_batches")
+      .delete()
+      .in("type", ["monday_drop", "manual"])
+      .in("status", ["complete", "running", "failed"]);
   }
 
   const { data: batch, error } = (await (
@@ -76,6 +90,26 @@ export async function POST(request: Request) {
       (r) => r.title
     );
 
+    // Pull buyer intel logged by the team
+    const { data: buyerIntelRows } = await db
+      .from("buyer_intel")
+      .select("content, source, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    const buyerIntel = (buyerIntelRows as { content: string; source: string | null; created_at: string }[]) ?? [];
+
+    // Pull recent pass/shelve notes so Claude can learn from team feedback
+    const { data: passedWithNotes } = await db
+      .from("concepts")
+      .select("title, stage, pass_note")
+      .in("stage", ["pass", "shelved"])
+      .not("pass_note", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(40);
+    const passFeedback = ((passedWithNotes as { title: string; stage: string; pass_note: string }[]) ?? [])
+      .filter((r) => r.pass_note)
+      .map((r) => ({ title: r.title, stage: r.stage, note: r.pass_note }));
+
     const weekOf = new Date().toISOString().split("T")[0];
 
     let marketIntelSummary: string | undefined;
@@ -100,6 +134,8 @@ export async function POST(request: Request) {
         type,
         marketContext: marketIntelSummary,
         doNotRegenerateList,
+        passFeedback,
+        buyerIntel,
         targetCount,
         onConceptGenerated: async (concept: GeneratedConcept, index: number) => {
           await insertConcept(db, concept, batchId);
@@ -165,6 +201,7 @@ async function insertConcept(
     triage_top_confirms: concept.triage_top_confirms,
     next_steps: concept.next_steps,
     genre: concept.genre,
+    keywords: concept.keywords ?? null,
     is_hot: concept.is_hot ?? false,
     sibling_group_id: concept.sibling_group_id ?? null,
     sibling_role: concept.sibling_role ?? "primary",

@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
     serverActions: {
       allowedOrigins: ["localhost:3000"],
     },
-    after: true,
   },
 };
 

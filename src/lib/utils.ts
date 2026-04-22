@@ -35,7 +35,7 @@ export const FORMAT_LABELS: Record<string, string> = {
   limited_series: "Limited Series",
   ongoing_series: "Ongoing Series",
   anthology: "Anthology",
-  reality: "Reality / Unscripted",
+  reality: "Formatted Reality",
   hybrid: "Hybrid",
 };
 
@@ -58,14 +58,14 @@ export const STAGE_COLORS: Record<string, string> = {
   in_prep: "bg-pink-500/10 text-pink-400 border-pink-500/20",
   delivered: "bg-teal-500/10 text-teal-400 border-teal-500/20",
   shelved: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
-  pass: "bg-red-500/10 text-red-400 border-red-500/20",
+  pass: "bg-slate-500/10 text-slate-400 border-slate-500/20",
 };
 
 export const RECOMMENDATION_COLORS: Record<string, string> = {
-  advance: "bg-green-500/10 text-green-400 border-green-500/20",
-  shelve: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  kill: "bg-red-500/10 text-red-400 border-red-500/20",
-  green_light: "bg-green-500/10 text-green-400 border-green-500/20",
-  conditional: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  pass: "bg-red-500/10 text-red-400 border-red-500/20",
+  advance: "bg-teal-500/10 text-teal-600 border-teal-500/20 dark:text-teal-400",
+  shelve: "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+  kill: "bg-slate-500/10 text-slate-500 border-slate-500/20 dark:text-slate-400",
+  green_light: "bg-teal-500/10 text-teal-600 border-teal-500/20 dark:text-teal-400",
+  conditional: "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+  pass: "bg-slate-500/10 text-slate-500 border-slate-500/20 dark:text-slate-400",
 };

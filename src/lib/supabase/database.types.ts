@@ -171,6 +171,8 @@ export type Database = {
           treatment_comparables: string | null;
           treatment_market_positioning: string | null;
           treatment_drafted_at: string | null;
+          keywords: string | null;
+          pass_note: string | null;
           is_hot: boolean;
           created_at: string;
           updated_at: string;
@@ -215,6 +217,8 @@ export type Database = {
           story_doc_url?: string | null;
           triage_recommendation?: string | null;
           triage_top_confirms?: string | null;
+          keywords?: string | null;
+          pass_note?: string | null;
           is_hot?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -256,6 +260,8 @@ export type Database = {
           story_doc_url?: string | null;
           triage_recommendation?: string | null;
           triage_top_confirms?: string | null;
+          keywords?: string | null;
+          pass_note?: string | null;
           viability_access_rating?: string | null;
           viability_archival_assets?: string | null;
           viability_ip_rights?: string | null;
@@ -410,6 +416,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      buyer_intel: {
+        Row: {
+          id: string;
+          content: string;
+          source: string | null;
+          added_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          content: string;
+          source?: string | null;
+          added_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          content?: string;
+          source?: string | null;
+        };
+        Relationships: [];
+      };
       taste_profile: {
         Row: {
           id: string;
@@ -456,5 +483,6 @@ export type ConceptAction = Tables<"concept_actions">;
 export type ConceptNote = Tables<"concept_notes">;
 export type StandingIdea = Tables<"standing_ideas">;
 export type MarketIntel = Tables<"market_intel">;
+export type BuyerIntel = Tables<"buyer_intel">;
 export type TasteProfile = Tables<"taste_profile">;
 export type UserProfile = Tables<"user_profiles">;

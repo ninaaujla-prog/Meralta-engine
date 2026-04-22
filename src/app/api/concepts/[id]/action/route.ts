@@ -54,15 +54,17 @@ export async function POST(
     }
 
     case "shelve": {
+      const shelveNote = payload?.note as string | undefined;
       await (supabase.from("concepts") as ReturnType<typeof supabase.from>)
-        .update({ stage: "shelved" })
+        .update({ stage: "shelved", ...(shelveNote ? { pass_note: shelveNote } : {}) })
         .eq("id", conceptId);
       break;
     }
 
     case "kill": {
+      const passNote = payload?.note as string | undefined;
       await (supabase.from("concepts") as ReturnType<typeof supabase.from>)
-        .update({ stage: "pass" })
+        .update({ stage: "pass", ...(passNote ? { pass_note: passNote } : {}) })
         .eq("id", conceptId);
 
       await (supabase.from("do_not_regenerate") as ReturnType<typeof supabase.from>).insert({
